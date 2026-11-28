@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { tasarim, yukseklik, GENISLIK } from "../lib/tasarim.js";
 
-// Resmin çözünürlük katsayısı. 2 = net görüntü (1800px genişlik).
+// Resmin çözünürlük katsayısı. 1.5 = net görüntü (1350px genişlik).
 // Linke ?olcek=1 eklersen eski boyutta (900px) üretir.
-const VARSAYILAN_OLCEK = 2;
+const VARSAYILAN_OLCEK = 1.5;
 
 const OLCEKLENMEZ = new Set(["opacity", "fontWeight", "lineHeight", "flexGrow", "flexShrink", "zIndex"]);
 
