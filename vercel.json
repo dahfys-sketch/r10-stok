@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/stok.js": { "includeFiles": "fonts/**" }
+    "api/stok.js": { "includeFiles": "{fonts/**,stok.json}" }
   },
   "rewrites": [
     { "source": "/stok.png", "destination": "/api/stok" }
