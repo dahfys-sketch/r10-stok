@@ -3,10 +3,6 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { tasarim, yukseklik, GENISLIK } from "../lib/tasarim.js";
 
-// Gist'teki stok.json dosyasının "Raw" linki.
-// Vercel > Settings > Environment Variables kısmına GIST_URL olarak ekle.
-const GIST_URL = process.env.GIST_URL;
-
 let fontlar;
 async function fontlariYukle() {
   if (fontlar) return fontlar;
@@ -28,22 +24,16 @@ export async function GET() {
   let veri = { urunler: [] };
   let hata = false;
   try {
-    // Sonuna zaman ekleyerek GitHub önbelleğini atlatıyoruz
-    const ayrac = GIST_URL.includes("?") ? "&" : "?";
-    const r = await fetch(`${GIST_URL}${ayrac}t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) throw new Error("gist " + r.status);
-    veri = await r.json();
+    const metin = await readFile(path.join(process.cwd(), "stok.json"), "utf8");
+    veri = JSON.parse(metin);
   } catch (e) {
     hata = true;
   }
 
   const zaman = new Date().toLocaleString("tr-TR", {
     timeZone: "Europe/Istanbul",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
   });
 
   return new ImageResponse(tasarim(veri, zaman, hata), {
