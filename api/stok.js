@@ -1,75 +1,65 @@
-import { ImageResponse } from "@vercel/og";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { tasarim, yukseklik, GENISLIK } from "../lib/tasarim.js";
-
-// Resmin çözünürlük katsayısı. 2 = net görüntü (1800px genişlik).
-// Linke ?olcek=1 eklersen eski boyutta (900px) üretir.
-const VARSAYILAN_OLCEK = 2;
-
-const OLCEKLENMEZ = new Set(["opacity", "fontWeight", "lineHeight", "flexGrow", "flexShrink", "zIndex"]);
-
-function olcekle(dugum, s) {
-  if (!dugum || typeof dugum !== "object") return dugum;
-  const stil = {};
-  for (const [k, v] of Object.entries(dugum.props.style || {})) {
-    if (typeof v === "number" && !OLCEKLENMEZ.has(k)) stil[k] = v * s;
-    else if (typeof v === "string") stil[k] = v.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Number(n) * s}px`);
-    else stil[k] = v;
-  }
-  return {
-    type: dugum.type,
-    props: { style: stil, children: (dugum.props.children || []).map((c) => olcekle(c, s)) },
-  };
-}
-
-let fontlar;
-async function fontlariYukle() {
-  if (fontlar) return fontlar;
-  const dir = path.join(process.cwd(), "fonts");
-  const [m, b, k] = await Promise.all([
-    readFile(path.join(dir, "Inter-Medium.otf")),
-    readFile(path.join(dir, "Inter-Bold.otf")),
-    readFile(path.join(dir, "Inter-Black.otf")),
-  ]);
-  fontlar = [
-    { name: "Inter", data: m, weight: 500, style: "normal" },
-    { name: "Inter", data: b, weight: 700, style: "normal" },
-    { name: "Inter", data: k, weight: 900, style: "normal" },
-  ];
-  return fontlar;
-}
-
-export async function GET(request) {
-  let veri = { urunler: [] };
-  let hata = false;
-  try {
-    const metin = await readFile(path.join(process.cwd(), "stok.json"), "utf8");
-    veri = JSON.parse(metin);
-  } catch (e) {
-    hata = true;
-  }
-
-  let s = VARSAYILAN_OLCEK;
-  try {
-    const q = Number(new URL(request.url).searchParams.get("olcek"));
-    if (q >= 1 && q <= 3) s = q;
-  } catch (e) {}
-
-  const zaman = new Date().toLocaleString("tr-TR", {
-    timeZone: "Europe/Istanbul",
-    day: "2-digit", month: "2-digit", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
-
-  return new ImageResponse(olcekle(tasarim(veri, zaman, hata), s), {
-    width: GENISLIK * s,
-    height: Math.ceil(yukseklik(veri) * s),
-    fonts: await fontlariYukle(),
-    headers: {
-      "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
-      "CDN-Cache-Control": "no-store",
-      "Vercel-CDN-Cache-Control": "no-store",
-    },
-  });
+{
+  "baslik": "GMAIL STOK",
+  "altbaslik": "Anlık güncellenen stok tablosu",
+  "iletisim": "Sipariş için PM atın",
+  "az_kaldi": 10,
+  "referans": {
+    "sayi": "1000+",
+    "yazi": "Mail teslimatı"
+  },
+  "urunler": [
+    {
+      "ad": "Gmail",
+      "stok": 30,
+      "etiketler": [
+        "YENİ ÜRETİM",
+        "QR / SMS YOK"
+      ],
+      "kademeler": [
+        {
+          "adet": "1-9 adet",
+          "fiyat": "50 ₺"
+        },
+        {
+          "adet": "10+ adet",
+          "fiyat": "45 ₺"
+        },
+        {
+          "adet": "50+ adet",
+          "fiyat": "40 ₺"
+        }
+      ]
+    }
+  ],
+  "teslimat": {
+    "baslik": "TESLİMAT",
+    "format": "mail:şifre",
+    "uyari": "Google'ın yeni güncellemesi nedeniyle yeni açılmış hesaplara ilk 1,5 - 2 hafta kurtarma bilgisi veya 2FA eklenememektedir."
+  },
+  "odeme": {
+    "baslik": "ÖDEME YÖNTEMLERİ",
+    "yontemler": [
+      "Kripto",
+      "IBAN"
+    ],
+    "uyari": "IBAN ile ödemelerde, R10'daki isminizle uyuşmayan hesaplardan gelen ödemeler kabul edilmez."
+  },
+  "bolumler": [
+    {
+      "baslik": "GARANTİ KAPSAMI",
+      "maddeler": [
+        {
+          "tur": "iyi",
+          "baslik": "Geçerli Garanti",
+          "metin": "Teslim anında şifresi hatalı olan veya tamamen kapalı/banlı çıkan mailler, teslimattan sonraki 12 saat içinde birebir değiştirilir."
+        },
+        {
+          "tur": "kotu",
+          "baslik": "Garanti Dışı",
+          "metin": "Teslimattan sonra müşteri kullanımı sırasında çıkan SMS / telefon doğrulaması ve şüpheli giriş ekranları garanti kapsamı dışındadır."
+        }
+      ]
+    }
+  ],
+  "dipnot": "Ödeme yapan / teslimat alan her müşterimiz bu şartları kabul etmiş sayılır. Şimdiden hayırlı olsun."
 }
