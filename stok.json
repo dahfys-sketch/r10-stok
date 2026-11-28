@@ -1,0 +1,35 @@
+{
+  "baslik": "GMAIL STOK",
+  "altbaslik": "Anlık güncellenen stok tablosu",
+  "iletisim": "Sipariş için PM atın",
+  "az_kaldi": 10,
+  "urunler": [
+    {
+      "ad": "Gmail",
+      "stok": 45,
+      "fiyat": "25 ₺ / adet",
+      "etiketler": [
+        "YENİ ÜRETİM",
+        "QR / SMS YOK"
+      ]
+    }
+  ],
+  "bolumler": [
+    {
+      "baslik": "GARANTİ KAPSAMI",
+      "maddeler": [
+        {
+          "tur": "iyi",
+          "baslik": "Geçerli Garanti",
+          "metin": "Teslim anında şifresi hatalı olan veya tamamen kapalı/banlı çıkan mailler, teslimattan sonraki 12 saat içinde birebir değiştirilir."
+        },
+        {
+          "tur": "kotu",
+          "baslik": "Garanti Dışı",
+          "metin": "Teslimattan sonra müşteri kullanımı sırasında çıkan SMS / telefon doğrulaması ve şüpheli giriş ekranları garanti kapsamı dışındadır."
+        }
+      ]
+    }
+  ],
+  "dipnot": "Ödeme yapan / teslimat alan her müşterimiz bu şartları kabul etmiş sayılır. Şimdiden hayırlı olsun."
+}
