@@ -3,6 +3,26 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { tasarim, yukseklik, GENISLIK } from "../lib/tasarim.js";
 
+// Resmin çözünürlük katsayısı. 2 = net görüntü (1800px genişlik).
+// Linke ?olcek=1 eklersen eski boyutta (900px) üretir.
+const VARSAYILAN_OLCEK = 2;
+
+const OLCEKLENMEZ = new Set(["opacity", "fontWeight", "lineHeight", "flexGrow", "flexShrink", "zIndex"]);
+
+function olcekle(dugum, s) {
+  if (!dugum || typeof dugum !== "object") return dugum;
+  const stil = {};
+  for (const [k, v] of Object.entries(dugum.props.style || {})) {
+    if (typeof v === "number" && !OLCEKLENMEZ.has(k)) stil[k] = v * s;
+    else if (typeof v === "string") stil[k] = v.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Number(n) * s}px`);
+    else stil[k] = v;
+  }
+  return {
+    type: dugum.type,
+    props: { style: stil, children: (dugum.props.children || []).map((c) => olcekle(c, s)) },
+  };
+}
+
 let fontlar;
 async function fontlariYukle() {
   if (fontlar) return fontlar;
@@ -20,7 +40,7 @@ async function fontlariYukle() {
   return fontlar;
 }
 
-export async function GET() {
+export async function GET(request) {
   let veri = { urunler: [] };
   let hata = false;
   try {
@@ -30,15 +50,21 @@ export async function GET() {
     hata = true;
   }
 
+  let s = VARSAYILAN_OLCEK;
+  try {
+    const q = Number(new URL(request.url).searchParams.get("olcek"));
+    if (q >= 1 && q <= 3) s = q;
+  } catch (e) {}
+
   const zaman = new Date().toLocaleString("tr-TR", {
     timeZone: "Europe/Istanbul",
     day: "2-digit", month: "2-digit", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
 
-  return new ImageResponse(tasarim(veri, zaman, hata), {
-    width: GENISLIK,
-    height: yukseklik(veri),
+  return new ImageResponse(olcekle(tasarim(veri, zaman, hata), s), {
+    width: GENISLIK * s,
+    height: Math.ceil(yukseklik(veri) * s),
     fonts: await fontlariYukle(),
     headers: {
       "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
