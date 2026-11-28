@@ -65,9 +65,11 @@ export async function GET(request) {
   const fonts = await fontlariYukle();
   const basliklar = {
     "Content-Type": "image/png",
-    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
-    "CDN-Cache-Control": "no-store",
-    "Vercel-CDN-Cache-Control": "no-store",
+    // Tarayıcı saklamaz; Vercel resmi 60 sn saklar. Her stok güncellemesi yeni
+    // deploy olduğu için Vercel'in sakladığı kopya da o an otomatik yenilenir.
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "CDN-Cache-Control": "max-age=60, stale-while-revalidate=300",
+    "Vercel-CDN-Cache-Control": "max-age=60, stale-while-revalidate=300",
   };
 
   async function uret(olcek) {
