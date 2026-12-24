@@ -19,15 +19,15 @@
       "kademeler": [
         {
           "adet": "1-9 adet",
-          "fiyat": "50 ₺"
+          "fiyat": "60 ₺"
         },
         {
           "adet": "10+ adet",
-          "fiyat": "45 ₺"
+          "fiyat": "55 ₺"
         },
         {
           "adet": "50+ adet",
-          "fiyat": "40 ₺"
+          "fiyat": "50 ₺"
         }
       ]
     }
